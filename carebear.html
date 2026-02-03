@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CareBear Assignment</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      padding: 30px;
+    }
+    .container {
+      max-width: 500px;
+      margin: auto;
+      background: white;
+      padding: 25px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+      text-align: center;
+    }
+    select, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 15px;
+      font-size: 16px;
+    }
+    .result {
+      margin-top: 20px;
+      font-size: 18px;
+      text-align: center;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🧸 CareBear</h1>
+
+  <label for="user">Select your name:</label>
+  <select id="user">
+    <option value="">-- Select your name --</option>
+  </select>
+
+  <button onclick="assignCareBear()">Reveal My CareBear</button>
+
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+  const names = [
+    "Last Muvengi",
+    "Vanessa Wolfaardt",
+    "Razaro Chinhanga",
+    "Brian Wolfaardt",
+    "Peter Fox",
+    "Sheryl du Toit",
+    "Dumisani Ndebele",
+    "Alysson Pienaar",
+    "Leigh-Ann van Zutphen",
+    "Mathews Theu",
+    "Sonetta Nortjé",
+    "Esmé Viljoen",
+    "Kelly Piketh",
+    "Bronwynn Ricco",
+    "Gillian Roos",
+    "Natanya Jacobie",
+    "Eunice Zhou",
+    "Cindy Kruger",
+    "Nobesuthu Sidubi",
+    "Coleen Peters",
+    "Kim de Boer",
+    "Leandré Smith",
+    "Martha Luijk",
+    "Tracy James",
+    "Nicolette Terblanche",
+    "Julene Marais",
+    "Nicole Visser",
+    "Michaela Mitchell",
+    "Truia Mans",
+    "Roelof van der Merwe",
+    "Anwynn Cole",
+    "Zoé Viljoen",
+    "Chadley Le Gransie"
+  ];
+
+  let assignments = JSON.parse(localStorage.getItem("assignments")) || {};
+  let available = JSON.parse(localStorage.getItem("available")) || [...names];
+
+  const userSelect = document.getElementById("user");
+
+  function populateUsers() {
+    userSelect.innerHTML = '<option value="">-- Select your name --</option>';
+    names.forEach(name => {
+      if (!assignments[name]) {
+        const option = document.createElement("option");
+        option.value = name;
+        option.textContent = name;
+        userSelect.appendChild(option);
+      }
+    });
+  }
+
+  function assignCareBear() {
+    const user = userSelect.value;
+    const resultDiv = document.getElementById("result");
+
+    if (!user) {
+      resultDiv.textContent = "Please select your name.";
+      return;
+    }
+
+    if (assignments[user]) {
+      resultDiv.textContent = "You have already been assigned a CareBear.";
+      return;
+    }
+
+    const possible = available.filter(name => name !== user);
+
+    if (possible.length === 0) {
+      resultDiv.textContent = "No valid names left.";
+      return;
+    }
+
+    const chosen = possible[Math.floor(Math.random() * possible.length)];
+
+    assignments[user] = chosen;
+    available = available.filter(name => name !== chosen);
+
+    localStorage.setItem("assignments", JSON.stringify(assignments));
+    localStorage.setItem("available", JSON.stringify(available));
+
+    resultDiv.innerHTML = `🧸 <br>Your CareBear is:<br><strong>${chosen}</strong>`;
+    populateUsers();
+  }
+
+  populateUsers();
+</script>
+
+</body>
+</html>
